@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أدواتنا</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--bg:#09090a;--card:#151517;--soft:#202024;--ink:#f7f5f2;--mute:#98959f;--gold:#ffc34d;--or:#ff7a00;--ok:#3ddc84;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Cairo,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 main{max-width:1100px;margin:auto;padding:18px 14px 60px}h1{margin:0;font-size:1.8rem;font-weight:800;color:var(--gold)}
 input,button{font:inherit;color:inherit;border:1px solid #ffffff14;border-radius:12px;background:var(--soft);padding:8px 12px}
 input{width:100%;margin:6px 0}button{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}
@@ -42,40 +43,52 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 .timer{text-align:center;border:1px solid var(--or);border-radius:12px;padding:6px}
 .timer b{display:block;direction:ltr;font-size:1.8rem;color:var(--or);font-variant-numeric:tabular-nums}
 .timer small{display:block}
+
+main{padding:0 14px calc(100px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 8px}header h1{flex:1}#iam{font-size:.75rem;direction:ltr}
+input{font-size:16px}
+.tool>h2{display:flex;align-items:center;gap:10px}.tool>h2 span{flex:1;text-align:center}
+.logo img,img.logo{width:34px;height:34px;object-fit:contain}.logo{width:38px;height:38px;border-radius:10px;background:#000;color:var(--or);display:grid;place-items:center;object-fit:contain;padding:2px;border:0;flex:none}
+.secret{display:flex;gap:6px}.secret .cred{flex:1;min-width:0}
+.foot button{min-height:44px}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:420px;margin:auto;display:flex;gap:4px;background:var(--soft);border-radius:18px;padding:5px}
+nav button{flex:1;background:none;border:0;color:var(--mute)}nav button.on{background:var(--or);color:#000}
+.stack:not(dialog),dialog.stack[open]{display:grid;gap:8px}
+#msg{inset:auto;top:12px;left:0;right:0;margin:auto;width:fit-content;border:0;border-radius:99px;background:var(--or);color:#000;padding:8px 18px;pointer-events:auto}
 </style>
 </head>
 <body>
 <main>
 <section id="setup" hidden>
- <h1>أدواتنا</h1>
- <p>افتح الرابط السري اللي معاك. ولو دي أول مرة خالص، اعمل رابط جديد.</p>
- <button id="new" class="open">اعمل رابط سري</button>
+ <h1>أدوات<span>نا</span></h1>
+ <p>الصق الرابط السري بتاعك</p>
+ <input id="paste" dir="ltr" placeholder="https://...#..."><button id="go">دخول</button>
+ <p><button id="new">أول مرة: اعمل رابط جديد</button></p>
 </section>
 <section id="app" hidden>
- <div class="bar"><h1>أدواتنا</h1><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="add">إضافة حساب</button><button id="imp">استيراد</button><button id="exp">تصدير</button></div>
- <p id="iam" style="margin:8px 0"></p>
- <input id="q" placeholder="دور على أداة">
- <input id="file" type="file" accept=".json" multiple hidden>
+ <header><h1>أدوات<span>نا</span></h1><span id="iam"></span><button id="more" aria-label="القايمة">⋮</button></header>
+ <input id="q" placeholder="🔍 دور على أداة">
  <div id="list"></div>
+ <input id="pic" type="file" accept="image/*" hidden>
+ <input id="file" type="file" accept=".json" multiple hidden>
+ <nav><button data-tab="all" class="on">الكل</button><button data-tab="ready">الجاهزة</button><button data-tab="busy">المستنية</button></nav>
 </section>
-<p id="msg" role="status"></p>
 </main>
-<dialog id="who" style="text-align:center"><h3>انت مين؟</h3>
- <div class="bar" style="justify-content:center"><button data-me="A.S UNLOCKER">A.S UNLOCKER</button><button data-me="HONDA-GSM">HONDA-GSM</button></div>
-</dialog>
+<dialog id="menu"><div class="stack"><button id="add">إضافة حساب</button><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="imp">استيراد</button><button id="exp">تصدير</button><button id="shut">إغلاق</button></div></dialog>
+<dialog id="who" class="stack"><h3>انت مين؟</h3><button data-me="A.S UNLOCKER">A.S UNLOCKER</button> <button data-me="HONDA-GSM">HONDA-GSM</button></dialog>
 <dialog id="dlg"><form method="dialog">
  <input name="tool" placeholder="اسم الأداة" required>
  <input name="owner" placeholder="صاحب الحساب">
  <input name="user" placeholder="اليوزر" dir="ltr">
  <input name="pass_" placeholder="الباسورد" dir="ltr">
- <label>مدة الانتظار بعد الفتح<div class="bar"><input name="h" type="number" min="0" placeholder="ساعات"><input name="m" type="number" min="0" max="59" placeholder="دقايق"></div></label>
- <div class="bar"><button value="save">حفظ</button><button value="cancel" formnovalidate>إلغاء</button><button value="del" formnovalidate>مسح الحساب</button></div>
+ <input name="h" type="number" min="0" placeholder="مدة الانتظار: ساعات">
+ <input name="m" type="number" min="0" max="59" placeholder="مدة الانتظار: دقايق">
+ <div class="foot"><button value="save" class="open">حفظ</button><button value="cancel" formnovalidate>إلغاء</button><button value="del" formnovalidate>مسح</button></div>
 </form></dialog>
-
+<div id="msg" popover="manual" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// الصق هنا إعدادات مشروعك من Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyCgePjDufRDYJY5OtzmRmorDsweQ2Cj_q0",
   authDomain: "acconts-236c1.firebaseapp.com",
@@ -85,82 +98,90 @@ const firebaseConfig = {
   appId: "1:613501913802:web:e050601a6e0cf428bd0233"
 };
 firebase.initializeApp(firebaseConfig);
+const $=id=>document.getElementById(id), f=$('dlg').querySelector('form');
 let key=location.hash.slice(1), me='';
 try{key=key||localStorage.getItem('key')||'';me=localStorage.getItem('me')||''}catch(e){}
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const ready=key.length>=32;
-if(ready){history.replaceState(null,'','#'+key);try{localStorage.setItem('key',key)}catch(e){}}
-const col=ready?firebase.firestore().collection('vault').doc(key).collection('accounts'):null;
-const $=id=>document.getElementById(id), f=$('dlg').querySelector('form');
-let rows=[], editing;
-let timer;
-const say=t=>{$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',5000)};
+if(ready){history.replaceState(null,'','#'+key);store('key',key)}
+const NAMES={'احمد':'A.S UNLOCKER','هوندا':'HONDA-GSM'}, name=n=>NAMES[n]||n;
+let rows=[], editing, logoFor='', tab='all', timer;
+const say=t=>{const m=$('msg');m.textContent=t;if(m.showPopover){try{m.hidePopover()}catch(e){}m.showPopover()}clearTimeout(timer);timer=setTimeout(()=>{m.textContent='';try{m.hidePopover()}catch(e){}},3000)};
 const fail=e=>say('حصلت مشكلة: '+e.message);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
 const when=t=>new Date(t).toLocaleString('ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'});
-
-$('setup').hidden=ready; $('app').hidden=!ready;
-$('new').onclick=()=>{
-  location.hash=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  location.reload();
-};
-const NAMES={'احمد':'A.S UNLOCKER','هوندا':'HONDA-GSM'}, name=n=>NAMES[n]||n;
 const clock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return [t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
-if(ready)col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},fail);
-const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>say(m),fail);
-const showMe=()=>{$('iam').textContent=me?'أنا: '+me:''};
-document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;try{localStorage.setItem('me',me)}catch(e){}showMe();$('who').close()});
-$('who').oncancel=e=>e.preventDefault();
-me=name(me);showMe();
-if(ready&&!me)$('who').showModal();
-$('link').onclick=()=>copy(location.href,'اتنسخ الرابط، ابعته لصاحبك بس');
-$('all').onclick=()=>copy([...rows].sort((a,b)=>a.tool.localeCompare(b.tool)).map(r=>`${r.tool} (${name(r.owner)})\n${r.user}\n${r.pass_}`).join('\n\n'),'اتنسخت كل الأدوات');
-function row(label,value,secret){
-  const d=el('button','','cred');
-  d.append(el('small',label),el('span',secret?'••••••••':value),el('b','نسخ'));
+const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>{navigator.vibrate&&navigator.vibrate(30);say('✓ '+m)},fail);
+const until=r=>r.tool!=='أخرى'&&r.openedAt?r.openedAt.toMillis()+(r.mins||0)*60000:0;
+const col=ready?firebase.firestore().collection('vault').doc(key).collection('accounts'):null;
+
+function cred(label,value,secret){
+  const d=el('button','','cred'), v=el('span',secret?'••••••••':value);
+  d.append(el('small',label),v,el('b','نسخ'));
   d.onclick=()=>copy(value,'اتنسخ '+label);
-  return d;
+  if(!secret)return d;
+  const w=el('div','','secret');
+  w.append(d,btn('👁',()=>v.textContent=v.textContent===value?'••••••••':value));
+  return w;
+}
+function account(r){
+  const other=r.tool==='أخرى', u=until(r), busy=u>Date.now(), c=el('article','','acc'+(busy?' busy':''));
+  const body=el('div','','body'), top=el('div','','top');
+  top.append(el('strong',other?'رقم '+r.owner:name(r.owner)));
+  if(!other)top.append(el('span',busy?'مستنية':'جاهزة','state'));
+  body.append(top);
+  if(r.user)body.append(cred(other?'البيان':'اليوزر',r.user));
+  if(r.pass_)body.append(cred('الباسورد',r.pass_,true));
+  if(busy){
+    const t=el('div','','timer'), n=el('b',clock(u-Date.now()));n.dataset.until=u;
+    t.append(el('small','هتتفتح بعد'),n,el('small',when(u)));body.append(t);
+  }
+  if(!other&&r.openedAt)body.append(el('small',`${name(r.openedBy)} فتحها ${when(r.openedAt.toMillis())}`));
+  const bar=el('div','','foot');
+  if(!other)bar.append(btn('أنا فتحت الأداة',()=>{
+    if(!me)return $('who').showModal();
+    if(!r.mins){say('اكتب مدة الانتظار واحفظ، وبعدين دوس تاني');return edit(r)}
+    if(busy&&!confirm('لسه مش جاهزة، تسجل فتح جديد؟'))return;
+    col.doc(r.id).update({openedAt:firebase.firestore.FieldValue.serverTimestamp(),openedBy:me}).catch(fail);
+  },'open'));
+  bar.append(btn('تعديل',()=>edit(r)));
+  if(!other&&r.openedAt)bar.append(btn('إلغاء',()=>col.doc(r.id).update({openedAt:null}).catch(fail)));
+  body.append(bar);c.append(body);return c;
 }
 function draw(){
-  const q=$('q').value.toLowerCase(), list=$('list'), now=Date.now();
+  const q=$('q').value.toLowerCase(), list=$('list'), groups={};
   list.replaceChildren();
-  const groups={};
-  rows.filter(r=>r.tool.toLowerCase().includes(q)).sort((a,b)=>(a.tool==='أخرى')-(b.tool==='أخرى')||a.tool.localeCompare(b.tool)||a.owner.localeCompare(b.owner)).forEach(r=>{
-    const other=r.tool==='أخرى';
-    const at=r.openedAt?r.openedAt.toMillis():0, until=at+(r.mins||0)*60000, busy=!other&&until>now;
-    const c=el('article','','acc'+(busy?' busy':''));
+  rows.filter(r=>{
+    const busy=until(r)>Date.now();
+    return r.tool.toLowerCase().includes(q)&&(tab==='all'||(r.tool!=='أخرى'&&(tab==='busy')===busy));
+  }).sort((a,b)=>(a.tool==='أخرى')-(b.tool==='أخرى')||a.tool.localeCompare(b.tool)||a.owner.localeCompare(b.owner)).forEach(r=>{
     let g=groups[r.tool];
-    if(!g){const sec=el('section','','tool');sec.append(el('h2',r.tool));g=groups[r.tool]=el('div','','accs');sec.append(g);list.append(sec)}
-    if(other)c.append(el('small','رقم '+r.owner));
-    const body=el('div','','body');
-    if(!other){
-      const top=el('div','','top');
-      top.append(el('strong',name(r.owner)),el('span',busy?'مستنية':'جاهزة','state'));
-      body.append(top);
+    if(!g){
+      const sec=el('section','','tool'), h=el('h2'), src=(rows.find(x=>x.tool===r.tool&&x.logo)||{}).logo;
+      const logo=src?el('img','','logo'):el('span',r.tool[0]);
+      if(src){logo.src=src;logo.alt=''}
+      const pick=btn('',()=>{logoFor=r.tool;$('pic').click()},'logo');pick.title='تغيير اللوجو';pick.append(logo);
+      h.append(pick,el('span',r.tool));sec.append(h);g=groups[r.tool]=el('div','','accs');sec.append(g);list.append(sec);
     }
-    if(r.user)body.append(row(other?'البيان':'اليوزر',r.user));
-    if(r.pass_)body.append(row('الباسورد',r.pass_,true));
-    if(busy){
-      const t=el('div','','timer'), n=el('b',clock(until-now));n.dataset.until=until;
-      t.append(el('small','هتتفتح بعد'),n,el('small','الساعة '+when(until)));body.append(t);
-    }
-    if(at)body.append(el('small',`${name(r.openedBy)} فتحها ${when(at)}`));
-    const bar=el('div','','foot');
-    if(!other)bar.append(btn('أنا فتحت الأداة',()=>{
-      if(!me)return $('who').showModal();
-      if(!r.mins){say('اكتب مدة الانتظار الأول واحفظ، وبعدين دوس تاني');return edit(r)}
-      if(busy&&!confirm('لسه مش جاهزة، تسجل فتح جديد؟'))return;
-      col.doc(r.id).update({openedAt:firebase.firestore.FieldValue.serverTimestamp(),openedBy:me}).catch(fail);
-    },'open'));
-    bar.append(btn('تعديل',()=>edit(r)));
-    if(!other&&at)bar.append(btn('إلغاء',()=>col.doc(r.id).update({openedAt:null}).catch(fail)));
-    body.append(bar);c.append(body);g.append(c);
+    g.append(account(r));
   });
-  if(!rows.length)list.append(el('p','مفيش حسابات لسه. دوس استيراد واختار all.json'));
+  if(!list.children.length)list.append(el('p',rows.length?'مفيش حاجة هنا':'دوس ⋮ وبعدين استيراد'));
 }
+$('pic').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  try{
+    const img=await createImageBitmap(file), cv=document.createElement('canvas'), k=96/Math.max(img.width,img.height);
+    cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    const logo=cv.toDataURL('image/png');
+    await Promise.all(rows.filter(r=>r.tool===logoFor).map(r=>col.doc(r.id).update({logo})));
+    say('اتحفظ اللوجو');
+  }catch(err){fail(err)}
+};
 function edit(r){
   editing=r; f.reset();
-  if(r)for(const k of ['tool','owner','user','pass_'])f[k].value=r[k];
+  if(r)for(const k of ['tool','owner','user','pass_'])f[k].value=r[k]||'';
   if(r&&r.mins){f.h.value=Math.floor(r.mins/60);f.m.value=r.mins%60}
   $('dlg').returnValue='';$('dlg').showModal();
 }
@@ -171,7 +192,23 @@ $('dlg').onclose=()=>{
   const data={tool:f.tool.value.trim(),owner:f.owner.value,user:f.user.value,pass_:f.pass_.value,mins:(+f.h.value)*60+(+f.m.value)};
   (editing?col.doc(editing.id).update(data):col.add(data)).catch(fail);
 };
+
+$('setup').hidden=ready; $('app').hidden=!ready;
+const enter=k=>{location.hash=k;location.reload()};
+$('new').onclick=()=>enter([...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join(''));
+$('go').onclick=()=>{const k=$('paste').value.trim().split('#').pop();k.length>=32?enter(k):say('الرابط ناقص')};
+const showMe=()=>{$('iam').textContent=me};
+me=name(me);showMe();
+document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;store('me',me);showMe();$('who').close()});
+$('who').oncancel=e=>e.preventDefault();
+if(ready&&!me)$('who').showModal();
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('more').onclick=()=>$('menu').showModal();
+$('shut').onclick=()=>$('menu').close();
+$('menu').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')$('menu').close()});
 $('add').onclick=()=>edit(null);
+$('link').onclick=()=>copy(location.href,'اتنسخ الرابط');
+$('all').onclick=()=>copy([...rows].sort((a,b)=>a.tool.localeCompare(b.tool)).map(r=>`${r.tool} (${name(r.owner)})\n${r.user}\n${r.pass_}`).join('\n\n'),'اتنسخت كل الأدوات');
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   try{
@@ -181,19 +218,19 @@ $('file').onchange=async e=>{
   }catch(err){fail(err)}
   e.target.value='';
 };
+$('exp').onclick=()=>{
+  const data=rows.map(({tool,owner,user,pass_,mins,logo})=>({tool,owner,user,pass_,mins:mins||0,...(logo&&{logo})}));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='backup.json';a.click();URL.revokeObjectURL(a.href);
+};
 $('q').oninput=draw;
 setInterval(()=>{
   let done=false;
   document.querySelectorAll('[data-until]').forEach(n=>{const d=n.dataset.until-Date.now();n.textContent=clock(d);if(d<=0)done=true});
   if(done)draw();
 },1000);
-$('exp').onclick=()=>{
-  const data=rows.map(({tool,owner,user,pass_,mins})=>({tool,owner,user,pass_,mins:mins||0}));
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  a.download='backup.json';a.click();URL.revokeObjectURL(a.href);
-  say('اتحفظ backup.json، وفيه الباسوردات فاحفظه في مكان آمن');
-};
+if(ready)col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},fail);
 </script>
 </body>
 </html>
