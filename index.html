@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أدواتنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#151515;--ink:#f5f3f0;--mute:#9b958e;--line:#2b2926;--or:#ff7a1a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(700px 300px at 50% -80px,#ff7a1a2e,transparent),var(--bg);color:var(--ink);font:16px/1.6 Cairo,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px 48px}h1{margin:0;font-weight:800;font-size:2rem;color:var(--or)}
+h2{grid-column:1/-1;margin:24px 0 0;font-size:1.15rem;direction:ltr;text-align:right;border-bottom:1px solid var(--line);padding-bottom:6px}h2::before{content:"● ";color:var(--or)}
+input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:#1d1c1b;padding:8px 14px}
+input{width:100%;margin:6px 0}input:focus-visible,button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+button{cursor:pointer;font-weight:600;transition:border-color .15s}button:hover{border-color:var(--or)}
+.open,#add,button[value=save]{background:var(--or);border-color:var(--or);color:#120800;font-weight:800}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar h1{flex:1}
+#setup{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+#list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}#list>p{grid-column:1/-1}
+.acc{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--or);border-radius:16px;padding:14px;min-width:0}
+.acc.busy{border-top-color:#6b665f}.state{font-weight:800;color:var(--or)}.busy .state{color:var(--mute)}
+.cred{display:flex;gap:6px;align-items:center;margin:8px 0;background:#0e0e0e;border-radius:12px;padding:6px}.cred span{flex:1;min-width:0;direction:ltr;text-align:right;word-break:break-all;padding:0 6px}.cred button{padding:4px 10px;font-size:.9rem}
+small{color:var(--mute);display:block}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--or);border-radius:18px;width:min(92vw,400px)}dialog::backdrop{background:#000c}
+#msg{position:fixed;bottom:12px;inset-inline:16px;text-align:center;color:var(--or);font-weight:800;pointer-events:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="setup" hidden>
+ <h1>أدواتنا</h1>
+ <p>افتح الرابط السري اللي معاك. ولو دي أول مرة خالص، اعمل رابط جديد.</p>
+ <button id="new" class="open">اعمل رابط سري</button>
+</section>
+<section id="app" hidden>
+ <div class="bar"><h1>أدواتنا</h1><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="add">إضافة حساب</button><button id="imp">استيراد</button></div>
+ <div class="bar" style="margin-top:12px">أنا: <button data-me="احمد">احمد</button><button data-me="هوندا">هوندا</button></div>
+ <input id="q" placeholder="دور على أداة">
+ <input id="file" type="file" accept=".json" multiple hidden>
+ <div id="list"></div>
+</section>
+<p id="msg" role="status"></p>
+</main>
+<dialog id="dlg"><form method="dialog">
+ <input name="tool" placeholder="اسم الأداة" required>
+ <input name="owner" placeholder="صاحب الحساب">
+ <input name="user" placeholder="اليوزر" dir="ltr">
+ <input name="pass_" placeholder="الباسورد" dir="ltr">
+ <label>مدة الانتظار بعد الفتح<div class="bar"><input name="h" type="number" min="0" placeholder="ساعات"><input name="m" type="number" min="0" max="59" placeholder="دقايق"></div></label>
+ <div class="bar"><button value="save">حفظ</button><button value="cancel" formnovalidate>إلغاء</button><button value="del" formnovalidate>مسح الحساب</button></div>
+</form></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// الصق هنا إعدادات مشروعك من Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyCgePjDufRDYJY5OtzmRmorDsweQ2Cj_q0",
+  authDomain: "acconts-236c1.firebaseapp.com",
+  projectId: "acconts-236c1",
+  storageBucket: "acconts-236c1.firebasestorage.app",
+  messagingSenderId: "613501913802",
+  appId: "1:613501913802:web:e050601a6e0cf428bd0233"
+};
+firebase.initializeApp(firebaseConfig);
+let key=location.hash.slice(1), me='';
+try{key=key||localStorage.getItem('key')||'';me=localStorage.getItem('me')||''}catch(e){}
+const ready=key.length>=32;
+if(ready){history.replaceState(null,'','#'+key);try{localStorage.setItem('key',key)}catch(e){}}
+const col=ready?firebase.firestore().collection('vault').doc(key).collection('accounts'):null;
+const $=id=>document.getElementById(id), f=$('dlg').querySelector('form');
+let rows=[], editing;
+let timer;
+const say=t=>{$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',5000)};
+const fail=e=>say('حصلت مشكلة: '+e.message);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
+const when=t=>new Date(t).toLocaleString('ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'});
+
+$('setup').hidden=ready; $('app').hidden=!ready;
+$('new').onclick=()=>{
+  location.hash=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  location.reload();
+};
+if(ready)col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},fail);
+const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>say(m),fail);
+const mark=()=>document.querySelectorAll('[data-me]').forEach(b=>b.classList.toggle('open',b.dataset.me===me));
+document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;try{localStorage.setItem('me',me)}catch(e){}mark()});
+mark();
+$('link').onclick=()=>copy(location.href,'اتنسخ الرابط، ابعته لصاحبك بس');
+$('all').onclick=()=>copy([...rows].sort((a,b)=>a.tool.localeCompare(b.tool)).map(r=>`${r.tool} (${r.owner})\n${r.user}\n${r.pass_}`).join('\n\n'),'اتنسخت كل الأدوات');
+function cred(value,secret){
+  const d=el('div','','cred'), s=el('span',secret?'••••••••':value);
+  d.append(s);
+  if(secret)d.append(btn('إظهار',e=>{const hide=s.textContent===value;s.textContent=hide?'••••••••':value;e.target.textContent=hide?'إظهار':'إخفاء'}));
+  d.append(btn('نسخ',()=>copy(value,'اتنسخ')));
+  return d;
+}
+function draw(){
+  const q=$('q').value.toLowerCase(), list=$('list'), now=Date.now();
+  list.replaceChildren(); let last;
+  rows.filter(r=>r.tool.toLowerCase().includes(q)).sort((a,b)=>(a.tool==='أخرى')-(b.tool==='أخرى')||a.tool.localeCompare(b.tool)||a.owner.localeCompare(b.owner)).forEach(r=>{
+    if(r.tool!==last)list.append(el('h2',last=r.tool));
+    const at=r.openedAt?r.openedAt.toMillis():0, ready=at+(r.mins||0)*60000, busy=ready>now;
+    const c=el('div','','acc'+(busy?' busy':''));
+    const left=Math.ceil((ready-now)/60000);
+    c.append(el('div',busy?`مستنية، فاضل ${Math.floor(left/60)} س و ${left%60} د`:'جاهزة','state'), el('small',r.owner));
+    if(at)c.append(el('small',`اتفتحت ${when(at)} بواسطة ${r.openedBy}`));
+    if(busy)c.append(el('small',`هتجهز ${when(ready)}`));
+    if(!r.mins)c.append(el('small','لسه محددتش مدة الانتظار (من تعديل)'));
+    if(r.user)c.append(cred(r.user));if(r.pass_)c.append(cred(r.pass_,true));
+    const other=r.tool==='أخرى';if(other)c.replaceChildren(el('small',r.owner),...c.querySelectorAll('.cred'));
+    const bar=el('div','','bar');
+    if(!other)bar.append(btn('أنا فتحت الأداة',()=>{
+      if(!me)return say('اختار أنت مين من فوق الأول');
+      if(busy&&!confirm('لسه مش جاهزة، تسجل فتح جديد؟'))return;
+      col.doc(r.id).update({openedAt:firebase.firestore.FieldValue.serverTimestamp(),openedBy:me}).catch(fail);
+    },'open'));
+    bar.append(btn('تعديل',()=>edit(r)));
+    if(at)bar.append(btn('إلغاء الفتح',()=>col.doc(r.id).update({openedAt:null}).catch(fail)));
+    c.append(bar);list.append(c);
+  });
+  if(!rows.length)list.append(el('p','مفيش حسابات لسه. دوس استيراد واختار accounts.json و others.json'));
+}
+function edit(r){
+  editing=r; f.reset();
+  if(r)for(const k of ['tool','owner','user','pass_'])f[k].value=r[k];
+  if(r&&r.mins){f.h.value=Math.floor(r.mins/60);f.m.value=r.mins%60}
+  $('dlg').returnValue='';$('dlg').showModal();
+}
+$('dlg').onclose=()=>{
+  const v=$('dlg').returnValue;
+  if(v==='del'&&editing&&confirm('تمسح الحساب؟'))col.doc(editing.id).delete().catch(fail);
+  if(v!=='save')return;
+  const data={tool:f.tool.value.trim(),owner:f.owner.value,user:f.user.value,pass_:f.pass_.value,mins:(+f.h.value)*60+(+f.m.value)};
+  (editing?col.doc(editing.id).update(data):col.add(data)).catch(fail);
+};
+$('add').onclick=()=>edit(null);
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  try{
+    for(const file of e.target.files) for(const a of JSON.parse(await file.text()))
+      await col.doc((a.tool+'_'+a.owner).replaceAll('/','-')).set(a,{merge:true});
+    say('تم الاستيراد');
+  }catch(err){fail(err)}
+  e.target.value='';
+};
+$('q').oninput=draw;
+setInterval(()=>ready&&draw(),30000);
+</script>
+</body>
+</html>
