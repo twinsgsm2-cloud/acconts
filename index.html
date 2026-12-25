@@ -5,24 +5,43 @@
 <title>أدواتنا</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0a0a;--card:#151515;--ink:#f5f3f0;--mute:#9b958e;--line:#2b2926;--or:#ff7a1a;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(700px 300px at 50% -80px,#ff7a1a2e,transparent),var(--bg);color:var(--ink);font:16px/1.6 Cairo,sans-serif}
-main{max-width:980px;margin:auto;padding:20px 16px 48px}h1{margin:0;font-weight:800;font-size:2rem;color:var(--or)}
-h2{grid-column:1/-1;margin:24px 0 0;font-size:1.15rem;direction:ltr;text-align:right;border-bottom:1px solid var(--line);padding-bottom:6px}h2::before{content:"● ";color:var(--or)}
-input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:#1d1c1b;padding:8px 14px}
-input{width:100%;margin:6px 0}input:focus-visible,button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-button{cursor:pointer;font-weight:600;transition:border-color .15s}button:hover{border-color:var(--or)}
-.open,#add,button[value=save]{background:var(--or);border-color:var(--or);color:#120800;font-weight:800}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar h1{flex:1}
-#setup{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
-#list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}#list>p{grid-column:1/-1}
-.acc{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--or);border-radius:16px;padding:14px;min-width:0}
-.acc.busy{border-top-color:#6b665f}.state{font-weight:800;color:var(--or)}.busy .state{color:var(--mute)}
-.cred{display:flex;gap:6px;align-items:center;margin:8px 0;background:#0e0e0e;border-radius:12px;padding:6px}.cred span{flex:1;min-width:0;direction:ltr;text-align:right;word-break:break-all;padding:0 6px}.cred button{padding:4px 10px;font-size:.9rem}
-small{color:var(--mute);display:block}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--or);border-radius:18px;width:min(92vw,400px)}dialog::backdrop{background:#000c}
-#msg{position:fixed;bottom:12px;inset-inline:16px;text-align:center;color:var(--or);font-weight:800;pointer-events:none}
+:root{--bg:#09090a;--card:#151517;--soft:#202024;--ink:#f7f5f2;--mute:#98959f;--gold:#ffc34d;--or:#ff7a00;--ok:#3ddc84;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Cairo,sans-serif}
+main{max-width:1100px;margin:auto;padding:18px 14px 60px}h1{margin:0;font-size:1.8rem;font-weight:800;color:var(--gold)}
+input,button{font:inherit;color:inherit;border:1px solid #ffffff14;border-radius:12px;background:var(--soft);padding:8px 12px}
+input{width:100%;margin:6px 0}button{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold)}
+#new,#who button,button[value=save],.open{background:linear-gradient(135deg,var(--gold),var(--or));border:0;color:#1b0e00;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bar h1{flex:1 0 100%}.bar>button{font-size:.82rem}
+#iam{color:var(--mute);font-size:.85rem}
+#list{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:10px}#list>p{grid-column:1/-1}
+.acc{display:flex;flex-direction:column;background:var(--card);border:1px solid #ffc34d38;border-radius:20px;overflow:hidden;min-width:0}
+.acc h2{margin:0;padding:10px;background:linear-gradient(135deg,#ffda7a,#ffab2e 55%,#ff7a00);color:#1b0e00;font-size:1.1rem;font-weight:800;text-align:center;direction:ltr}
+.body{display:flex;flex-direction:column;gap:8px;padding:12px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top strong{color:var(--gold);direction:ltr}
+.state{font-size:.78rem;font-weight:800;padding:2px 10px;border-radius:99px;background:#3ddc8420;color:var(--ok);white-space:nowrap}
+.busy .state{background:#ff7a0026;color:var(--or)}
+.cred{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;text-align:right;background:var(--bg);padding:6px 12px}
+.cred small{grid-column:1}.cred span{grid-column:1;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cred b{grid-column:2;grid-row:1/3;color:var(--gold);font-size:.8rem}
+.cred{grid-template-columns:minmax(0,1fr) auto}
+small{color:var(--mute);font-size:.75rem}
+.foot{display:flex;gap:6px;margin-top:auto}.foot button{font-size:.85rem}.foot .open{flex:1}.foot button:only-child{flex:1}
+#setup{max-width:380px;margin:12vh auto;background:var(--card);border-radius:20px;padding:24px;text-align:center}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:18px;width:min(92vw,400px)}dialog::backdrop{background:#000d}
+#msg{position:fixed;bottom:12px;inset-inline:16px;text-align:center;font-weight:800;color:var(--gold);pointer-events:none}
 [hidden]{display:none!important}
+
+:root{--bg:#000;--card:#0d0d0d;--soft:#181818;--gold:#ff8a14;--or:#ff6a00}
+#new,#who button,button[value=save],.open{background:var(--or);color:#000}
+#list{display:block}
+.tool{margin-top:22px;border:1px solid #ff6a0055;border-radius:18px;overflow:hidden}
+.tool>h2{margin:0;padding:12px;background:var(--or);color:#000;text-align:center;direction:ltr;font-size:1.2rem;font-weight:800}
+.accs{display:grid;gap:10px;padding:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.acc{border-color:#ff6a0030;border-radius:14px}.cred{background:#000}
+.timer{text-align:center;border:1px solid var(--or);border-radius:12px;padding:6px}
+.timer b{display:block;direction:ltr;font-size:1.8rem;color:var(--or);font-variant-numeric:tabular-nums}
+.timer small{display:block}
 </style>
 </head>
 <body>
@@ -33,14 +52,17 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--or);border
  <button id="new" class="open">اعمل رابط سري</button>
 </section>
 <section id="app" hidden>
- <div class="bar"><h1>أدواتنا</h1><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="add">إضافة حساب</button><button id="imp">استيراد</button></div>
- <div class="bar" style="margin-top:12px">أنا: <button data-me="احمد">احمد</button><button data-me="هوندا">هوندا</button></div>
+ <div class="bar"><h1>أدواتنا</h1><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="add">إضافة حساب</button><button id="imp">استيراد</button><button id="exp">تصدير</button></div>
+ <p id="iam" style="margin:8px 0"></p>
  <input id="q" placeholder="دور على أداة">
  <input id="file" type="file" accept=".json" multiple hidden>
  <div id="list"></div>
 </section>
 <p id="msg" role="status"></p>
 </main>
+<dialog id="who" style="text-align:center"><h3>انت مين؟</h3>
+ <div class="bar" style="justify-content:center"><button data-me="A.S UNLOCKER">A.S UNLOCKER</button><button data-me="HONDA-GSM">HONDA-GSM</button></div>
+</dialog>
 <dialog id="dlg"><form method="dialog">
  <input name="tool" placeholder="اسم الأداة" required>
  <input name="owner" placeholder="صاحب الحساب">
@@ -82,45 +104,59 @@ $('new').onclick=()=>{
   location.hash=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
   location.reload();
 };
+const NAMES={'احمد':'A.S UNLOCKER','هوندا':'HONDA-GSM'}, name=n=>NAMES[n]||n;
+const clock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return [t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
 if(ready)col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},fail);
 const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>say(m),fail);
-const mark=()=>document.querySelectorAll('[data-me]').forEach(b=>b.classList.toggle('open',b.dataset.me===me));
-document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;try{localStorage.setItem('me',me)}catch(e){}mark()});
-mark();
+const showMe=()=>{$('iam').textContent=me?'أنا: '+me:''};
+document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;try{localStorage.setItem('me',me)}catch(e){}showMe();$('who').close()});
+$('who').oncancel=e=>e.preventDefault();
+me=name(me);showMe();
+if(ready&&!me)$('who').showModal();
 $('link').onclick=()=>copy(location.href,'اتنسخ الرابط، ابعته لصاحبك بس');
-$('all').onclick=()=>copy([...rows].sort((a,b)=>a.tool.localeCompare(b.tool)).map(r=>`${r.tool} (${r.owner})\n${r.user}\n${r.pass_}`).join('\n\n'),'اتنسخت كل الأدوات');
-function cred(value,secret){
-  const d=el('div','','cred'), s=el('span',secret?'••••••••':value);
-  d.append(s);
-  if(secret)d.append(btn('إظهار',e=>{const hide=s.textContent===value;s.textContent=hide?'••••••••':value;e.target.textContent=hide?'إظهار':'إخفاء'}));
-  d.append(btn('نسخ',()=>copy(value,'اتنسخ')));
+$('all').onclick=()=>copy([...rows].sort((a,b)=>a.tool.localeCompare(b.tool)).map(r=>`${r.tool} (${name(r.owner)})\n${r.user}\n${r.pass_}`).join('\n\n'),'اتنسخت كل الأدوات');
+function row(label,value,secret){
+  const d=el('button','','cred');
+  d.append(el('small',label),el('span',secret?'••••••••':value),el('b','نسخ'));
+  d.onclick=()=>copy(value,'اتنسخ '+label);
   return d;
 }
 function draw(){
   const q=$('q').value.toLowerCase(), list=$('list'), now=Date.now();
-  list.replaceChildren(); let last;
+  list.replaceChildren();
+  const groups={};
   rows.filter(r=>r.tool.toLowerCase().includes(q)).sort((a,b)=>(a.tool==='أخرى')-(b.tool==='أخرى')||a.tool.localeCompare(b.tool)||a.owner.localeCompare(b.owner)).forEach(r=>{
-    if(r.tool!==last)list.append(el('h2',last=r.tool));
-    const at=r.openedAt?r.openedAt.toMillis():0, ready=at+(r.mins||0)*60000, busy=ready>now;
-    const c=el('div','','acc'+(busy?' busy':''));
-    const left=Math.ceil((ready-now)/60000);
-    c.append(el('div',busy?`مستنية، فاضل ${Math.floor(left/60)} س و ${left%60} د`:'جاهزة','state'), el('small',r.owner));
-    if(at)c.append(el('small',`اتفتحت ${when(at)} بواسطة ${r.openedBy}`));
-    if(busy)c.append(el('small',`هتجهز ${when(ready)}`));
-    if(!r.mins)c.append(el('small','لسه محددتش مدة الانتظار (من تعديل)'));
-    if(r.user)c.append(cred(r.user));if(r.pass_)c.append(cred(r.pass_,true));
-    const other=r.tool==='أخرى';if(other)c.replaceChildren(el('small',r.owner),...c.querySelectorAll('.cred'));
-    const bar=el('div','','bar');
+    const other=r.tool==='أخرى';
+    const at=r.openedAt?r.openedAt.toMillis():0, until=at+(r.mins||0)*60000, busy=!other&&until>now;
+    const c=el('article','','acc'+(busy?' busy':''));
+    let g=groups[r.tool];
+    if(!g){const sec=el('section','','tool');sec.append(el('h2',r.tool));g=groups[r.tool]=el('div','','accs');sec.append(g);list.append(sec)}
+    if(other)c.append(el('small','رقم '+r.owner));
+    const body=el('div','','body');
+    if(!other){
+      const top=el('div','','top');
+      top.append(el('strong',name(r.owner)),el('span',busy?'مستنية':'جاهزة','state'));
+      body.append(top);
+    }
+    if(r.user)body.append(row(other?'البيان':'اليوزر',r.user));
+    if(r.pass_)body.append(row('الباسورد',r.pass_,true));
+    if(busy){
+      const t=el('div','','timer'), n=el('b',clock(until-now));n.dataset.until=until;
+      t.append(el('small','هتتفتح بعد'),n,el('small','الساعة '+when(until)));body.append(t);
+    }
+    if(at)body.append(el('small',`${name(r.openedBy)} فتحها ${when(at)}`));
+    const bar=el('div','','foot');
     if(!other)bar.append(btn('أنا فتحت الأداة',()=>{
-      if(!me)return say('اختار أنت مين من فوق الأول');
+      if(!me)return $('who').showModal();
+      if(!r.mins){say('اكتب مدة الانتظار الأول واحفظ، وبعدين دوس تاني');return edit(r)}
       if(busy&&!confirm('لسه مش جاهزة، تسجل فتح جديد؟'))return;
       col.doc(r.id).update({openedAt:firebase.firestore.FieldValue.serverTimestamp(),openedBy:me}).catch(fail);
     },'open'));
     bar.append(btn('تعديل',()=>edit(r)));
-    if(at)bar.append(btn('إلغاء الفتح',()=>col.doc(r.id).update({openedAt:null}).catch(fail)));
-    c.append(bar);list.append(c);
+    if(!other&&at)bar.append(btn('إلغاء',()=>col.doc(r.id).update({openedAt:null}).catch(fail)));
+    body.append(bar);c.append(body);g.append(c);
   });
-  if(!rows.length)list.append(el('p','مفيش حسابات لسه. دوس استيراد واختار accounts.json و others.json'));
+  if(!rows.length)list.append(el('p','مفيش حسابات لسه. دوس استيراد واختار all.json'));
 }
 function edit(r){
   editing=r; f.reset();
@@ -146,7 +182,18 @@ $('file').onchange=async e=>{
   e.target.value='';
 };
 $('q').oninput=draw;
-setInterval(()=>ready&&draw(),30000);
+setInterval(()=>{
+  let done=false;
+  document.querySelectorAll('[data-until]').forEach(n=>{const d=n.dataset.until-Date.now();n.textContent=clock(d);if(d<=0)done=true});
+  if(done)draw();
+},1000);
+$('exp').onclick=()=>{
+  const data=rows.map(({tool,owner,user,pass_,mins})=>({tool,owner,user,pass_,mins:mins||0}));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='backup.json';a.click();URL.revokeObjectURL(a.href);
+  say('اتحفظ backup.json، وفيه الباسوردات فاحفظه في مكان آمن');
+};
 </script>
 </body>
 </html>
