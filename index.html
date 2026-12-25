@@ -60,10 +60,8 @@ nav button{flex:1;background:none;border:0;color:var(--mute)}nav button.on{backg
 <body>
 <main>
 <section id="setup" hidden>
- <h1>أدوات<span>نا</span></h1>
- <p>الصق الرابط السري بتاعك</p>
- <input id="paste" dir="ltr" placeholder="https://...#..."><button id="go">دخول</button>
- <p><button id="new">أول مرة: اعمل رابط جديد</button></p>
+ <h1>أدواتنا</h1>
+ <form id="login"><input id="paste" type="password" placeholder="كلمة السر" autocomplete="current-password" required><button id="go">دخول</button></form>
 </section>
 <section id="app" hidden>
  <header><h1>أدوات<span>نا</span></h1><span id="iam"></span><button id="more" aria-label="القايمة">⋮</button></header>
@@ -74,7 +72,13 @@ nav button{flex:1;background:none;border:0;color:var(--mute)}nav button.on{backg
  <nav><button data-tab="all" class="on">الكل</button><button data-tab="ready">الجاهزة</button><button data-tab="busy">المستنية</button></nav>
 </section>
 </main>
-<dialog id="menu"><div class="stack"><button id="add">إضافة حساب</button><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="imp">استيراد</button><button id="exp">تصدير</button><button id="shut">إغلاق</button></div></dialog>
+<dialog id="menu"><div class="stack"><button id="add">إضافة حساب</button><button id="link">نسخ رابط الموقع</button><button id="all">انسخ الأدوات</button><button id="imp">استيراد</button><button id="exp">تصدير</button><button id="setpw">تعيين / تغيير كلمة السر</button><button id="lock">قفل</button><button id="shut">إغلاق</button></div></dialog>
+<dialog id="pwd"><form id="pwform" class="stack">
+ <h3>كلمة سر جديدة (10 حروف على الأقل)</h3>
+ <input id="p1" type="password" minlength="10" required placeholder="كلمة السر" autocomplete="new-password">
+ <input id="p2" type="password" required placeholder="اكتبها تاني" autocomplete="new-password">
+ <button class="open">حفظ</button><button type="button" id="pwx">إلغاء</button>
+</form></dialog>
 <dialog id="who" class="stack"><h3>انت مين؟</h3><button data-me="A.S UNLOCKER">A.S UNLOCKER</button> <button data-me="HONDA-GSM">HONDA-GSM</button></dialog>
 <dialog id="dlg"><form method="dialog">
  <input name="tool" placeholder="اسم الأداة" required>
@@ -99,11 +103,12 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const $=id=>document.getElementById(id), f=$('dlg').querySelector('form');
-let key=location.hash.slice(1), me='';
-try{key=key||localStorage.getItem('key')||'';me=localStorage.getItem('me')||''}catch(e){}
+let me='', legacy=location.hash.slice(1), key='';
+try{me=localStorage.getItem('me')||'';legacy=legacy||localStorage.getItem('key')||'';key=sessionStorage.getItem('vk')||''}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const old=!key&&legacy.length>=32;
+if(old){key=legacy;store('key',key)}
 const ready=key.length>=32;
-if(ready){history.replaceState(null,'','#'+key);store('key',key)}
 const NAMES={'احمد':'A.S UNLOCKER','هوندا':'HONDA-GSM'}, name=n=>NAMES[n]||n;
 let rows=[], editing, logoFor='', tab='all', timer;
 const say=t=>{const m=$('msg');m.textContent=t;if(m.showPopover){try{m.hidePopover()}catch(e){}m.showPopover()}clearTimeout(timer);timer=setTimeout(()=>{m.textContent='';try{m.hidePopover()}catch(e){}},3000)};
@@ -114,8 +119,17 @@ const when=t=>new Date(t).toLocaleString('ar-EG',{weekday:'short',hour:'numeric'
 const clock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return [t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
 const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>{navigator.vibrate&&navigator.vibrate(30);say('✓ '+m)},fail);
 const until=r=>r.tool!=='أخرى'&&r.openedAt?r.openedAt.toMillis()+(r.mins||0)*60000:0;
-const col=ready?firebase.firestore().collection('vault').doc(key).collection('accounts'):null;
-
+const vault=k=>firebase.firestore().collection('vault').doc(k).collection('accounts');
+const col=ready?vault(key):null;
+async function derive(pass){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('adawatna:acconts-236c1'),iterations:600000},base,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function enter(k){
+  try{sessionStorage.setItem('vk',k);localStorage.removeItem('key')}catch(e){return say('المتصفح مانع حفظ الدخول')}
+  location.replace(location.pathname);
+}
 function cred(label,value,secret){
   const d=el('button','','cred'), v=el('span',secret?'••••••••':value);
   d.append(el('small',label),v,el('b','نسخ'));
@@ -194,9 +208,32 @@ $('dlg').onclose=()=>{
 };
 
 $('setup').hidden=ready; $('app').hidden=!ready;
-const enter=k=>{location.hash=k;location.reload()};
-$('new').onclick=()=>enter([...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join(''));
-$('go').onclick=()=>{const k=$('paste').value.trim().split('#').pop();k.length>=32?enter(k):say('الرابط ناقص')};
+$('login').onsubmit=async e=>{
+  e.preventDefault();say('بيفتح...');
+  try{
+    const k=await derive($('paste').value), snap=await vault(k).get({source:'server'});
+    if(snap.empty&&!confirm('مفيش بيانات بكلمة السر دي. تبدأ خزنة جديدة فاضية؟'))return;
+    enter(k);
+  }catch(err){fail(err)}
+};
+$('setpw').onclick=()=>{$('pwform').reset();$('pwd').showModal()};
+$('pwx').onclick=()=>$('pwd').close();
+$('pwform').onsubmit=async e=>{
+  e.preventDefault();
+  if($('p1').value!==$('p2').value)return say('الكلمتين مش زي بعض');
+  say('بينقل البيانات...');
+  try{
+    const k=await derive($('p1').value), next=vault(k);
+    if(k===key)return say('دي نفس كلمة السر');
+    if(!(await next.get({source:'server'})).empty)return say('اختار كلمة سر تانية');
+    const now=await col.get({source:'server'}), batch=firebase.firestore().batch();
+    now.forEach(d=>{batch.set(next.doc(d.id),d.data());batch.delete(d.ref)});
+    stop&&stop();
+    await batch.commit();
+    enter(k);
+  }catch(err){fail(err)}
+};
+$('lock').onclick=()=>{try{sessionStorage.removeItem('vk');localStorage.removeItem('key')}catch(e){}location.replace(location.pathname)};
 const showMe=()=>{$('iam').textContent=me};
 me=name(me);showMe();
 document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;store('me',me);showMe();$('who').close()});
@@ -207,7 +244,7 @@ $('more').onclick=()=>$('menu').showModal();
 $('shut').onclick=()=>$('menu').close();
 $('menu').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')$('menu').close()});
 $('add').onclick=()=>edit(null);
-$('link').onclick=()=>copy(location.href,'اتنسخ الرابط');
+$('link').onclick=()=>copy(location.origin+location.pathname,'اتنسخ رابط الموقع');
 $('all').onclick=()=>copy([...rows].sort((a,b)=>a.tool.localeCompare(b.tool)).map(r=>`${r.tool} (${name(r.owner)})\n${r.user}\n${r.pass_}`).join('\n\n'),'اتنسخت كل الأدوات');
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
@@ -230,7 +267,9 @@ setInterval(()=>{
   document.querySelectorAll('[data-until]').forEach(n=>{const d=n.dataset.until-Date.now();n.textContent=clock(d);if(d<=0)done=true});
   if(done)draw();
 },1000);
-if(ready)col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},fail);
+let stop;
+if(ready)stop=col.onSnapshot(s=>{
+  if(old&&s.empty&&!s.metadata.fromCache){try{localStorage.removeItem('key')}catch(e){}location.replace(location.pathname);return}rows=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));draw()},fail);
 </script>
 </body>
 </html>
